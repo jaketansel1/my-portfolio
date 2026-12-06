@@ -10,6 +10,7 @@ import ShowcaseVideo from "../../components/ShowcaseVideo";
 import ScreenRotator from "../../components/ScreenRotator";
 import SiteHeader from "../../components/SiteHeader";
 import StickyNav from "../../components/StickyNav";
+import Status from "../../components/ui/Status";
 import { projects, type Project } from "../data/projects";
 import home from "../home.module.css";
 import { crumbleScenes, lickLibraryScenes, reawakeningScenes } from "./showcases";
@@ -95,6 +96,13 @@ type Entry = { discipline: string; year?: string; icon: string; visual: Visual }
  * carry device chrome (Safari's address pill, a baked-in phone frame), so they're left out here.
  */
 const entries: Record<string, Entry> = {
+  GoToTherapy: {
+    discipline: "Product Design · UX/UI · Frontend",
+    icon: "/work/icons/gototherapy.png",
+    year: "2026–now",
+    // The redesigned homepage at 1440×900 (2×), from the app in development. A screen recording will follow.
+    visual: { kind: "screen", shot: { src: "/gototherapy/home-desktop.webp", width: 2400, height: 1500 } },
+  },
   LickLibrary: {
     discipline: "Product Design · UX/UI · Frontend",
     icon: "/work/icons/licklibrary.png",
@@ -292,7 +300,11 @@ function Card({ project, n }: { project: Project; n: number }) {
           ) : null}
         </h2>
         <p className={styles.discipline}>{entry?.discipline}</p>
-        {status ? (
+        {project.ongoing ? (
+          <span className={styles.year}>
+            <Status />
+          </span>
+        ) : status ? (
           <span className={styles.year} data-soon={!project.link || undefined}>
             {status}
           </span>

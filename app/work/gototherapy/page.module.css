@@ -1,0 +1,107 @@
+/*
+ * GoToTherapy: off-white and charcoal, quiet and visual. Layout, rail and chapters come from components/case/Chapters;
+ * this file holds the project's own compositions.
+ */
+
+/* Small mono labels, in the voice of the shared chapter labels. */
+.conceptMeta,
+.chosen,
+.progress,
+.ongoingStatus {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* 02: the four words of the new direction, set large and quiet, hairline above. */
+.principles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--col-gap, 24px);
+  list-style: none;
+}
+.principles li {
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+/* 03: three concepts. The chosen one full width; the other two side by side beneath it. */
+.concept { margin: 0; }
+.concepts { margin-top: clamp(20px, 2.4vw, 32px); }
+.concept img { display: block; width: 100%; height: auto; }
+.conceptMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  color: var(--muted);
+}
+.conceptName { display: inline-flex; gap: 10px; align-items: center; color: var(--fg); }
+.conceptLetter {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  font-size: 10px;
+}
+.concept[data-chosen] .conceptLetter { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+.chosen { color: var(--fg); }
+.chosen::before { margin-right: 8px; content: "✓"; }
+
+/* 04: homepage sections, unframed, with a hairline edge so the light sections hold their shape on the light page. */
+.section {
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--rule), 0 24px 50px -36px rgb(52 46 40 / 0.3);
+}
+.sections { align-items: start; }
+
+/* 06: the directory with the two phones beside it. */
+.browseRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--col-gap);
+}
+.browsePhones {
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 28px);
+}
+.browsePhones > * { width: min(46%, 240px); }
+.browsePhones > :first-child { margin-top: clamp(32px, 4vw, 64px); }
+
+/* 07 and 08: "In progress" above the headline. */
+.progress { display: flex; margin-bottom: 14px; color: var(--muted); }
+
+/* Ending: the project is ongoing. A quiet line, not a results section. */
+.ongoing {
+  padding-block: clamp(56px, 6vw, 96px) clamp(40px, 5vw, 72px);
+  border-top: 1px solid var(--rule);
+}
+.ongoingStatus { color: var(--muted); }
+.ongoingLine {
+  max-width: 22ch;
+  margin-top: 18px;
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+@media (max-width: 1000px) {
+  .browseRow { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; }
+}

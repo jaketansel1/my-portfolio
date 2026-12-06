@@ -59,6 +59,20 @@
 .scene[data-theme="dark"] { --fg: #f3f2ee; --muted: rgb(243 242 238 / 0.62); }
 
 .scene[data-scene="intro"] { --bg: #f3f2ee; }
+/*
+ * GoToTherapy: off-white, clean and a touch warmer than white, with charcoal type. A soft glow of light
+ * from the upper left, and a quiet warm grey gathering into the lower right for depth (grey rather than
+ * beige, so the ground stays bright and never reads as cream).
+ */
+.scene[data-scene="gototherapy"] {
+  --bg: #f5f4f0;
+  --fg: #121211;
+  --muted: rgb(18 18 17 / 0.66);
+  --bg-art:
+    radial-gradient(ellipse 52% 64% at 10% 6%, rgb(255 255 253 / 0.85), rgb(255 255 253 / 0) 72%),
+    radial-gradient(ellipse 78% 82% at 100% 100%, rgb(104 98 90 / 0.11), rgb(104 98 90 / 0.04) 45%, rgb(104 98 90 / 0) 75%),
+    linear-gradient(102deg, #f7f6f3 0%, #f5f4f0 36%, #f2f1ed 68%, #efeeea 100%);
+}
 .scene[data-scene="licklibrary"] {
   --bg: #0a0a0a;
   --bg-art:
@@ -212,11 +226,24 @@
 .cta:hover { filter: brightness(1.1); }
 .cta span { transition: transform 400ms var(--ease); }
 .cta:hover span { transform: translateX(5px); }
+/* GoToTherapy: the brand's primary button, ink on paper (it has no accent colour). */
+/* GoToTherapy: the brand's primary button, ink on paper (it has no accent colour). */
+.scene[data-scene="gototherapy"] { --cta-bg: #161412; --cta-fg: #faf8f4; }
+.scene[data-scene="gototherapy"] .cta:hover,
+.scene[data-scene="gototherapy"]:has(.sceneLink:hover) .cta { filter: none; background: #2d2925; }
 .scene[data-scene="licklibrary"] { --cta-bg: #c93d32; --cta-fg: #fff; }
 .scene[data-scene="crumble"] { --cta-bg: #3d2314; --cta-fg: #f6ede2; }
 .scene[data-scene="fanzine"] { --cta-bg: #2f62d9; --cta-fg: #fff; }
 .scene[data-scene="reawakening"] { --cta-bg: #5b6752; --cta-fg: #fff; }
 .scene a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+/* Status above a project title (e.g. Ongoing project), in the same voice as .meta. */
+.status {
+  color: var(--muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 /* Small label above a spotlight title, in the same voice as .meta. */
 .eyebrow {
   color: var(--muted);
@@ -231,6 +258,17 @@
 /* ---------- Devices ---------- */
 
 .videoBox { position: relative; background: #0f0f0e; }
+/* GoToTherapy's screen: a fixed 16:10 box, filled edge to edge by the still now and a recording later. */
+.gtScreen { position: relative; aspect-ratio: 16 / 10; background: #faf8f4; }
+.gtScreen > img,
+.gtScreen > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
 .videoBox video {
   position: absolute;
   inset: 0;
@@ -318,7 +356,7 @@
 /* ---------- Stacked layout (default): one strong visual per project ---------- */
 
 .llGhost, .crDog, .fzWall, .rwPhoto, .rwPhone { display: none; }
-.llBrowser, .crBrowser, .rwBrowser, .idBrowser { margin-top: 32px; }
+.gtBrowser, .llBrowser, .crBrowser, .rwBrowser, .idBrowser { margin-top: 32px; }
 .llGhost img, .fzWall img, .rwPhoto img { display: block; width: 100%; height: auto; }
 /* Fanzine: Arsenal leads, Chelsea and Man City tucked behind and angled out. */
 .fzPhones {
@@ -404,7 +442,7 @@
 
   /* Show everything in immersive mode. */
   .llGhost, .crDog, .fzWall, .rwPhoto, .rwPhone { display: block; }
-  .llBrowser, .crBrowser, .rwBrowser, .idBrowser { margin: 0; }
+  .gtBrowser, .llBrowser, .crBrowser, .rwBrowser, .idBrowser { margin: 0; }
 
   /* Intro */
   .introText { left: var(--gutter); right: var(--gutter); top: 30%; }
@@ -413,14 +451,35 @@
   /* Shared: project info sits as a block on the vertical centre, text left-aligned. */
   .info { left: var(--gutter); top: 50%; bottom: auto; translate: 0 -50%; width: min(32rem, 30vw); }
 
-  /* 01 LickLibrary: oversized and pushing past the edges. */
+  /*
+   * 01 GoToTherapy: one large browser, nothing else. --gbw is its width; a framed 16:10 screen is about
+   * 0.65 of that tall, so 124svh keeps it whole on wide, short screens, and 58vw leaves the text column
+   * clear space on laptops.
+   */
+  .scene[data-scene="gototherapy"] { --gbw: min(58vw, 124svh); }
+  .gtBrowser { top: 50%; translate: 0 -50%; right: var(--gutter); width: var(--gbw); }
+  /*
+   * Separation from the near-white ground comes from a crisp warm-grey hairline and a close contact
+   * shadow; the depth below is a light, wide, soft bloom.
+   */
+  .gtBrowser > * {
+    box-shadow:
+      0 0 0 1px rgb(52 46 40 / 0.1),
+      0 1px 2px rgb(52 46 40 / 0.06),
+      0 12px 32px -18px rgb(52 46 40 / 0.16),
+      0 44px 100px -48px rgb(52 46 40 / 0.2);
+  }
+  .gtInfo { width: min(26rem, 26vw); }
+  .gtInfo .title { font-size: clamp(40px, 4.6vw, 88px); }
+
+  /* 02 LickLibrary: oversized and pushing past the edges. */
   .llGhost { left: -4vw; bottom: -4svh; width: min(78vw, 170svh); opacity: calc(0.36 - var(--a) * 0.4); }
   .llGhost img { mask-image: linear-gradient(to bottom, #000 60%, transparent 98%); }
   /* Fully inside the viewport: right gutter, height capped so it never crops top or bottom. */
   .llBrowser { top: 50%; translate: 0 -50%; right: var(--gutter); width: min(54vw, 120svh); }
   .llInfo { width: min(28rem, 28vw); }
 
-  /* 02 Crumble & Co: one dog, one big store. */
+  /* 03 Crumble & Co: one dog, one big store. */
   .crBrowser { top: 50%; translate: 0 -56%; right: -2vw; width: min(56vw, 104svh); }
   /* Right edge tied to the browser’s left edge (browser: right -2vw, width min(56vw, 104svh)),
      so the dog only slightly overlaps it at any width. */
@@ -446,7 +505,7 @@
   }
   .crInfo { width: min(24rem, 24vw); }
 
-  /* 03 Fanzine: three big phones, centre one dominant. */
+  /* 04 Fanzine: three big phones, centre one dominant. */
   .fzWall { inset: 0; opacity: calc(0.16 - var(--a) * 0.2); }
   .fzWall img { width: 100%; height: 100%; object-fit: cover; mask-image: radial-gradient(ellipse 70% 70% at 60% 50%, #000 30%, transparent 80%); }
   .fzPhones { display: contents; }
@@ -466,7 +525,7 @@
   .fzFarRight { top: calc(50svh - var(--pw) * 0.95); left: calc(var(--fx) + var(--pw) * 0.68); rotate: 15deg; scale: 0.74; filter: brightness(0.78); z-index: 1; }
   .fzInfo { width: min(26rem, 26vw); }
 
-  /* 04 Reawakening: the calmest scene. A soft gradient, a faint glow of the photography, the website in focus. */
+  /* 05 Reawakening: the calmest scene. A soft gradient, a faint glow of the photography, the website in focus. */
   /* The sunset photo as atmosphere only: heavily blurred, very faint, fading out at every edge. */
   .rwPhoto { top: 0; bottom: 0; left: 0; width: 72vw; mask-image: radial-gradient(ellipse 60% 60% at 45% 50%, #000 20%, transparent 75%); }
   .rwPhoto img {
@@ -541,6 +600,8 @@
     --rail-dim: rgb(243 242 238 / 0.24);
     color: var(--night-text);
   }
+  /* GoToTherapy: inactive projects a little stronger than the other light scenes' 24%; the active one stays full ink. */
+  .rail[data-scene="gototherapy"] { --rail-dim: rgb(18 18 17 / 0.38); }
 
   .railList {
     display: flex;
