@@ -105,6 +105,7 @@ export const projects: Project[] = [
   {
     title: "LickLibrary",
     featured: true,
+    ongoing: true,
     description:
       "Redesigning a legacy guitar learning platform to improve onboarding, discovery and the overall user experience.",
     link: "/work/licklibrary",

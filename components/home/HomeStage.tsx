@@ -9,6 +9,8 @@ import TypedLine from "./TypedLine";
 import ShowcaseVideo from "../ShowcaseVideo";
 import ScreenRotator from "../ScreenRotator";
 import Status from "../ui/Status";
+import BeforeAfter from "../case/BeforeAfter";
+import { gototherapyComparison, hasComparison, licklibraryComparison, type Comparison } from "../../app/data/comparisons";
 import { contact } from "../../app/data/contact";
 import home from "../../app/home.module.css";
 import styles from "./HomeStage.module.css";
@@ -102,6 +104,7 @@ function Info({
   meta,
   line,
   status,
+  compare,
   className,
 }: {
   title: string;
@@ -110,6 +113,8 @@ function Info({
   line: string;
   /** A small status line above the title, e.g. <Status /> for an ongoing project. */
   status?: ReactNode;
+  /** A before & after comparison: shown as a secondary button, opening the viewer in place, when it has captures. */
+  compare?: Comparison;
   className?: string;
 }) {
   return (
@@ -120,9 +125,14 @@ function Info({
       </h2>
       <p className={styles.meta}>{meta}</p>
       <p className={styles.line}>{line}</p>
-      <Link href={href} className={styles.cta}>
-        View case study <span aria-hidden="true">&rarr;</span>
-      </Link>
+      <div className={styles.actions}>
+        <Link href={href} className={styles.cta}>
+          View case study <span aria-hidden="true">&rarr;</span>
+        </Link>
+        {hasComparison(compare) ? (
+          <BeforeAfter {...compare} arrow={false} className={styles.compare} triggerClassName={styles.compareButton} />
+        ) : null}
+      </div>
     </Layer>
   );
 }
@@ -300,8 +310,11 @@ export default function HomeStage() {
       return true;
     };
 
+    /** A modal (the Before & after viewer) is open: it handles its own scrolling and keys. */
+    const modalOpen = () => document.querySelector("dialog[open]") !== null;
+
     const onWheel = (e: WheelEvent) => {
-      if (!immersive() || e.ctrlKey || !inTrack()) return;
+      if (!immersive() || e.ctrlKey || !inTrack() || modalOpen()) return;
       const now = performance.now();
       const delta = Math.abs(e.deltaY);
       const quiet = now - lastWheel > 160;
@@ -317,7 +330,7 @@ export default function HomeStage() {
     };
 
     const onKey = (e: KeyboardEvent) => {
-      if (!immersive() || !inTrack() || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!immersive() || !inTrack() || modalOpen() || e.altKey || e.ctrlKey || e.metaKey) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
       // Space on a focused button or link activates it; leave that alone.
@@ -333,10 +346,10 @@ export default function HomeStage() {
       touchY = e.touches[0]?.clientY ?? null;
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (immersive() && inTrack() && touchY !== null) e.preventDefault();
+      if (immersive() && inTrack() && touchY !== null && !modalOpen()) e.preventDefault();
     };
     const onTouchEnd = (e: TouchEvent) => {
-      if (touchY === null || !immersive() || !inTrack()) return;
+      if (touchY === null || !immersive() || !inTrack() || modalOpen()) return;
       const dy = touchY - (e.changedTouches[0]?.clientY ?? touchY);
       touchY = null;
       if (!animating && Math.abs(dy) > 40) page(dy > 0 ? 1 : -1);
@@ -466,6 +479,7 @@ export default function HomeStage() {
                 meta="Product design · Frontend · 2026–now"
                 line="Redesigning the experience of finding and connecting with the right therapist."
                 status={<Status />}
+                compare={gototherapyComparison}
                 className={styles.gtInfo}
               />
             </section>
@@ -489,6 +503,8 @@ export default function HomeStage() {
                 href="/work/licklibrary"
                 meta="Product design · Frontend · 2026–now"
                 line="Redesigning and shipping new experiences across an established guitar-learning platform."
+                status={<Status />}
+                compare={licklibraryComparison}
                 className={styles.llInfo}
               />
             </section>

@@ -209,18 +209,33 @@
   letter-spacing: -0.015em;
   text-wrap: pretty;
 }
+/*
+ * The project's buttons: the case study, and on some projects a Before & after beside it. One spec for both, and for
+ * every CTA on the site: --button-height tall, --button-font medium type, 10px between icon and label, --radius-button
+ * corners (app/tokens.css).
+ */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 28px;
+}
 /* Case-study button, coloured per project (see the scene rules below). */
 .cta {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  margin-top: 28px;
-  padding-inline: 22px;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--button-height);
+  padding-inline: var(--button-padding);
+  border-radius: var(--radius-button);
   background: var(--cta-bg, #121211);
   color: var(--cta-fg, #fff);
-  font-size: 14px;
+  font-size: var(--button-font);
   font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
   transition: background-color 250ms var(--ease), filter 250ms ease;
 }
 .cta:hover { filter: brightness(1.1); }
@@ -236,6 +251,49 @@
 .scene[data-scene="fanzine"] { --cta-bg: #2f62d9; --cta-fg: #fff; }
 .scene[data-scene="reawakening"] { --cta-bg: #5b6752; --cta-fg: #fff; }
 .scene a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+/*
+ * Before & after, the secondary button: outlined and transparent, to the case-study button's spec.
+ * Its viewer reads the scene's colours; --rule gives its hairlines.
+ */
+.compare { --rule: color-mix(in srgb, var(--fg) 12%, transparent); }
+.scene .compareButton {
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--button-height);
+  /* A touch less on the icon side, so icon and label sit optically centred. */
+  padding: 0 var(--button-padding) 0 calc(var(--button-padding) - 2px);
+  border: 1px solid color-mix(in srgb, var(--fg) 28%, transparent);
+  border-radius: var(--radius-button);
+  background: transparent;
+  box-shadow: none;
+  color: var(--fg);
+  font-size: var(--button-font);
+  font-weight: 500;
+  letter-spacing: normal;
+  transition: border-color 250ms ease, background-color 250ms ease;
+}
+.scene .compareButton:hover {
+  border-color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  box-shadow: none;
+  translate: none;
+}
+/* Dark scenes (e.g. LickLibrary): solid, in the scene's own near-black, so the button holds its own over photography. */
+.scene[data-theme="dark"] .compareButton {
+  border-color: rgb(255 255 255 / 0.24);
+  background: var(--bg);
+  color: #fff;
+}
+.scene[data-theme="dark"] .compareButton:hover {
+  border-color: rgb(255 255 255 / 0.36);
+  background: color-mix(in srgb, var(--bg) 92%, #fff);
+}
+.scene .compareButton:focus-visible { outline: 2px solid var(--fg); outline-offset: 5px; }
+/* Phones: the two share the row, and only when it is too narrow for both does each take the full width. */
+@media (max-width: 520px) {
+  .actions > * { flex: 1 1 auto; }
+  .scene .compareButton { width: 100%; }
+}
 /* Status above a project title (e.g. Ongoing project), in the same voice as .meta. */
 .status {
   color: var(--muted);
@@ -305,14 +363,15 @@
 /* Contact: a blue filled button (the site's Fanzine blue), the one strong action on this screen. */
 .closingCta {
   display: inline-flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
-  min-height: 56px;
+  min-height: var(--button-height);
   margin-top: clamp(28px, 3.4vw, 44px);
-  padding-inline: 26px;
+  padding-inline: var(--button-padding);
+  border-radius: var(--radius-button);
   background: #2f62d9;
   color: #fff;
-  font-size: 16px;
+  font-size: var(--button-font);
   font-weight: 500;
   transition: background-color var(--dur-fast) var(--ease);
 }
@@ -450,6 +509,18 @@
 
   /* Shared: project info sits as a block on the vertical centre, text left-aligned. */
   .info { left: var(--gutter); top: 50%; bottom: auto; translate: 0 -50%; width: min(32rem, 30vw); }
+  /*
+   * Desktop and laptop: the buttons stay on one row, even where the text column is narrower than the pair; smaller
+   * laptops trim their padding to clear the artwork. Below 1024px (tablets) they stack, as they would otherwise overlap it.
+   */
+  @media (min-width: 1024px) {
+    .actions { flex-wrap: nowrap; width: max-content; }
+  }
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    .actions { gap: 8px; }
+    .cta { padding-inline: 15px; }
+    .scene .compareButton { padding: 0 15px 0 13px; }
+  }
 
   /*
    * 01 GoToTherapy: one large browser, nothing else. --gbw is its width; a framed 16:10 screen is about

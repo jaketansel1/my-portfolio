@@ -1,0 +1,415 @@
+/*
+ * Before & after: the trigger and its comparison viewer. Colours come from the case study's tone (--bg / --fg / --muted /
+ * --rule), so the button is black on a light page and light on a dark one.
+ */
+
+/* ---------- Trigger ---------- */
+
+/* The layout around it centres the button on the heading. */
+.root {
+  display: grid;
+  justify-items: end;
+}
+
+.trigger {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: var(--button-height, 52px);
+  /* A touch less on the icon side, so icon and label sit optically centred. */
+  padding: 0 var(--button-padding, 22px) 0 calc(var(--button-padding, 22px) - 2px);
+  border: 0;
+  border-radius: var(--radius-button, 4px);
+  background: var(--trigger-bg, var(--fg));
+  box-shadow: 0 18px 36px -24px color-mix(in srgb, var(--trigger-bg, var(--fg)) 60%, transparent);
+  color: var(--trigger-fg, var(--bg));
+  font: inherit;
+  font-size: var(--button-font, 15px);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast, 250ms) ease,
+    box-shadow var(--dur, 450ms) var(--ease, ease),
+    translate var(--dur, 450ms) var(--ease, ease);
+}
+.trigger:hover {
+  background: color-mix(in srgb, var(--trigger-bg, var(--fg)) 86%, var(--bg));
+  box-shadow: 0 22px 40px -22px color-mix(in srgb, var(--trigger-bg, var(--fg)) 70%, transparent);
+  translate: 0 -1px;
+}
+.trigger:active { translate: 0 0; }
+.trigger:focus-visible { outline: 2px solid var(--trigger-bg, var(--fg)); outline-offset: 3px; }
+.icon { flex: none; }
+/* The arrow drifts up and to the right on hover. */
+.arrow {
+  display: inline-grid;
+  place-items: center;
+  margin-left: 2px;
+}
+.arrow svg { transition: translate var(--dur, 450ms) var(--ease, ease); }
+.trigger:hover .arrow svg,
+.trigger:focus-visible .arrow svg { translate: 2px -2px; }
+
+/* ---------- Viewer ---------- */
+
+.dialog {
+  --inset: clamp(10px, 2vw, 28px);
+  width: calc(100vw - var(--inset) * 2);
+  max-width: none;
+  height: calc(100dvh - var(--inset) * 2);
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-l, 18px);
+  background: var(--bg);
+  box-shadow: 0 40px 120px -40px rgb(0 0 0 / 0.5);
+  color: var(--fg);
+}
+.dialog::backdrop {
+  background: rgb(10 10 9 / 0.62);
+  backdrop-filter: blur(6px);
+}
+.dialog[open] { animation: rise 520ms var(--ease, ease) both; }
+.dialog[open]::backdrop { animation: fade 400ms ease both; }
+@keyframes rise {
+  from { opacity: 0; translate: 0 18px; scale: 0.985; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+/* Header: project, page navigation, view, close. */
+.head {
+  display: grid;
+  /* Project, controls and close on top; the pages get their own row, so a long list never crowds the controls. */
+  grid-template-areas:
+    "title controls close"
+    "pages pages pages";
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px 20px;
+  align-items: center;
+  padding: 14px clamp(16px, 1.8vw, 24px);
+  border-bottom: 1px solid var(--rule);
+}
+.title { grid-area: title; display: flex; gap: 14px; align-items: baseline; min-width: 0; }
+.project { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.kicker,
+.counter,
+.side,
+.address,
+.placeholderTag,
+.placeholderSpec {
+  font-family: var(--font-geist-mono), monospace;
+  letter-spacing: 0.06em;
+}
+.kicker { color: var(--muted); font-size: 11px; text-transform: uppercase; white-space: nowrap; }
+
+.pages {
+  grid-area: pages;
+  display: flex;
+  gap: 4px;
+  /* The first tab's text lines up with the project name. */
+  margin-inline: -12px;
+  margin-bottom: -14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pages::-webkit-scrollbar { display: none; }
+.pageTab {
+  position: relative;
+  flex: none;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-fast, 250ms) ease;
+}
+.pageTab::after {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 12px;
+  height: 1.5px;
+  background: var(--fg);
+  transform: scaleX(0);
+  transition: transform var(--dur, 450ms) var(--ease, ease);
+  content: "";
+}
+.pageTab:hover,
+.pageTab[aria-current] { color: var(--fg); }
+.pageTab[aria-current]::after { transform: scaleX(1); }
+
+/* The view: a quiet segmented control. */
+.controls { grid-area: controls; display: flex; gap: 10px; justify-self: end; }
+.modes {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--rule);
+}
+.mode {
+  padding: 7px 12px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast, 250ms) ease, color var(--dur-fast, 250ms) ease;
+}
+.mode:not(:disabled, [aria-pressed="true"]):hover { color: var(--fg); }
+.mode:disabled { opacity: 0.35; cursor: default; }
+.mode[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+.close {
+  grid-area: close;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--rule);
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+  transition: background var(--dur-fast, 250ms) ease;
+}
+.close:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+
+.pageTab:focus-visible,
+.mode:focus-visible,
+.close:focus-visible,
+.step:focus-visible,
+.link:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* Stage: one frame, centred, or two side by side. */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: center;
+  gap: clamp(12px, 1.4vw, 20px);
+  min-height: 0;
+  padding: clamp(12px, 1.6vw, 24px);
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg));
+}
+.stage:not([data-mode="side"]) { grid-template-columns: minmax(0, 1180px); }
+.stage[data-mode="side"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m, 10px);
+  background: var(--bg);
+  box-shadow: 0 24px 50px -36px rgb(0 0 0 / 0.35);
+  animation: fade 360ms ease both;
+}
+.bar {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.side {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  flex: none;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.side::before {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--fg);
+  border-radius: 50%;
+  content: "";
+}
+.pane[data-side="after"] .side::before { background: var(--fg); }
+.address {
+  overflow: hidden;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.view { position: relative; min-height: 0; }
+/* ScrollShot fills the frame: both sizes are definite, so its aspect ratio is set aside. */
+.shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* Phone captures: a phone-width column, centred, with hairlines either side. */
+.view[data-device="mobile"] { background: color-mix(in srgb, var(--fg) 4%, var(--bg)); }
+.view[data-device="mobile"] .shot {
+  left: 50%;
+  width: min(100%, 390px);
+  translate: -50% 0;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+/* A single-screen capture, fitted whole and centred in the frame. */
+.still {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 1.6vw, 24px);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg));
+}
+.still img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  box-shadow: 0 0 0 1px var(--rule), 0 24px 50px -30px rgb(0 0 0 / 0.45);
+}
+
+.placeholder {
+  position: absolute;
+  inset: 12px;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  padding: 24px;
+  border: 1px dashed color-mix(in srgb, var(--fg) 28%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  text-align: center;
+}
+.placeholderTag { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+.placeholderLabel { font-size: clamp(16px, 1.3vw, 20px); font-weight: 500; letter-spacing: -0.02em; }
+.placeholderNote { max-width: 36ch; margin-inline: auto; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.placeholderSpec { margin-top: 4px; color: color-mix(in srgb, var(--fg) 40%, transparent); font-size: 10.5px; }
+
+/* Footer: previous, where you are, next. */
+.foot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 12px clamp(16px, 1.8vw, 24px);
+  border-top: 1px solid var(--rule);
+}
+.step {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.step:disabled { opacity: 0.35; cursor: default; }
+.step svg { transition: translate var(--dur, 450ms) var(--ease, ease); }
+.step:not(:disabled):hover svg { translate: -2px 0; }
+.step[data-next]:not(:disabled):hover svg { translate: 2px 0; }
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.counter { color: var(--muted); font-size: 11px; }
+.pageName { font-size: 14px; font-weight: 500; }
+.note {
+  color: var(--muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.link {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 9px;
+  border: 1px solid var(--rule);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.link[aria-pressed="true"] { color: var(--fg); }
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 860px) {
+  .head {
+    grid-template-areas:
+      "title close"
+      "pages pages"
+      "controls controls";
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .pages { margin-bottom: 0; }
+  .controls { justify-self: stretch; flex-wrap: wrap; }
+  .modes { flex: 1 1 auto; }
+  .mode { flex: 1; }
+}
+
+@media (max-width: 720px) {
+  /* The trigger sits under the intro, left-aligned with the copy. */
+  .root { justify-items: start; }
+
+  /* Side by side becomes a swipe between the two frames. */
+  .stage[data-mode="side"] {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 88%;
+    /* Start, not centre: centred overflow would push Before off the left edge, out of scroll's reach. */
+    justify-content: start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: clamp(12px, 1.6vw, 24px);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .stage[data-mode="side"]::-webkit-scrollbar { display: none; }
+  /* Before opens flush left, with After peeking in from the right. */
+  .stage[data-mode="side"] .pane { scroll-snap-align: start; }
+  .step span { display: none; }
+  .kicker { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger,
+  .arrow svg,
+  .pageTab::after,
+  .step svg { transition: none; }
+  .dialog[open],
+  .dialog[open]::backdrop,
+  .pane { animation: none; }
+}

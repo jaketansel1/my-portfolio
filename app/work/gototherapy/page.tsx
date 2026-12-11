@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Browser, CasePage, Figure, Img, NextProject, Phone, Placeholder, type Tone } from "../../../components/case/Case";
 import { Block, ChapterHero, ChapterLayout, ChapterSection, Pair, PhoneRow, type Chapter } from "../../../components/case/Chapters";
+import BeforeAfter from "../../../components/case/BeforeAfter";
+import { gototherapyComparison } from "../../data/comparisons";
 import ScrollShot from "../../../components/case/ScrollShot";
 import StepShowcase, { type ShowcaseStep } from "../../../components/case/StepShowcase";
 import { Browser as BrowserFrame } from "../../../components/ui/Device";
@@ -82,6 +84,7 @@ export default function GoToTherapyCaseStudy() {
             { label: "Timeline", value: "2026 – now" },
             { label: "Status", value: <Status /> },
           ]}
+          action={<BeforeAfter {...gototherapyComparison} />}
         >
           <Figure caption="The redesigned homepage.">
             <Browser url={SITE} scheme="light" shot={{ src: "/gototherapy/home-desktop.webp", alt: "The redesigned GoToTherapy homepage: “Find someone who gets you.” beside three portraits of people at home", width: 2400, height: 1500 }} priority />
@@ -106,14 +109,11 @@ export default function GoToTherapyCaseStudy() {
             <li>Less corporate</li>
             <li>Human</li>
           </ul>
-          {/* ASSET NEEDED: the original website, before the redesign. */}
+          {/* The homepage on main as it stood before the redesign (commit 4941972, 17 Nov 2026), rendered at 1440×900. */}
           <Block>
-            <Placeholder
-              label="The original website"
-              note="The GoToTherapy site as it was before the redesign: a full-page capture, or its homepage at 16:10."
-              aspect="16 / 10"
-              spec="16:10 · 2400×1500 (or a long capture, 2400 wide) · webp"
-            />
+            <Figure caption="The homepage before the redesign.">
+              <Browser url={SITE} scheme="light" shot={desk("original-home", "The original GoToTherapy homepage: “Tell us what matters. We’ll show you who fits.” in navy serif, with the first of six questions in a white card beside three photographs")} />
+            </Figure>
           </Block>
         </ChapterSection>
 
