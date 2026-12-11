@@ -55,6 +55,12 @@
 /* ---------- Viewer ---------- */
 
 .dialog {
+  /* The viewer is always light, whatever the page's tone, so every comparison looks the same. */
+  --bg: var(--paper, #f3f2ee);
+  --fg: var(--ink, #121211);
+  --muted: #6b6962;
+  --rule: rgb(18 18 17 / 0.12);
+  color-scheme: light;
   --inset: clamp(10px, 2vw, 28px);
   width: calc(100vw - var(--inset) * 2);
   max-width: none;
