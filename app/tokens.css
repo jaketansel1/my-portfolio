@@ -37,8 +37,8 @@
   --space-block: clamp(32px, 3.4vw, 52px);
 
   /* Radii: s for small controls, m for images and device frames, l for cards and floating panels.
-     CTA buttons take --radius-button: a slight softening that keeps them sharp and editorial, never a pill. */
-  --radius-button: 4px;
+     CTA buttons take --radius-button: square, sharp and editorial. */
+  --radius-button: 0;
   /* CTA buttons: one size everywhere (height, side padding, label size). */
   --button-height: 52px;
   --button-padding: 22px;
