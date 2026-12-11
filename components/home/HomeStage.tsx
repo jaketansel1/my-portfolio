@@ -8,6 +8,9 @@ import { Browser, Phone } from "../ui/Device";
 import TypedLine from "./TypedLine";
 import ShowcaseVideo from "../ShowcaseVideo";
 import ScreenRotator from "../ScreenRotator";
+import Status from "../ui/Status";
+import BeforeAfter from "../case/BeforeAfter";
+import { gototherapyComparison, hasComparison, licklibraryComparison, type Comparison } from "../../app/data/comparisons";
 import { contact } from "../../app/data/contact";
 import home from "../../app/home.module.css";
 import styles from "./HomeStage.module.css";
@@ -32,6 +35,7 @@ type Scene = {
 
 const SCENES: Scene[] = [
   { key: "intro", theme: "light" },
+  { key: "gototherapy", theme: "light", label: "GoToTherapy" },
   { key: "licklibrary", theme: "dark", label: "LickLibrary" },
   { key: "crumble", theme: "light", label: "Crumble & Co" },
   { key: "fanzine", theme: "dark", label: "Fanzine" },
@@ -42,6 +46,8 @@ const SCENES: Scene[] = [
 ];
 const PROJECTS = SCENES.filter((s) => s.label);
 
+/* GoToTherapy scene: its case study. */
+const GTT_HREF = "/work/gototherapy";
 /* LickLibrary scene: rotating screenshots, course storefront first. */
 const LL_SCREENS = [
   { src: "/licklibrary/home-course.webp", alt: "LickLibrary course storefront for Classic Albums – Fair Warning" },
@@ -97,24 +103,36 @@ function Info({
   href,
   meta,
   line,
+  status,
+  compare,
   className,
 }: {
   title: string;
   href: string;
   meta: string;
   line: string;
+  /** A small status line above the title, e.g. <Status /> for an ongoing project. */
+  status?: ReactNode;
+  /** A before & after comparison: shown as a secondary button, opening the viewer in place, when it has captures. */
+  compare?: Comparison;
   className?: string;
 }) {
   return (
     <Layer m={{ yi: "6vh", yo: "-5vh", f: 2.4 }} className={`${styles.info} ${className ?? ""}`}>
+      {status ? <p className={styles.status}>{status}</p> : null}
       <h2 className={styles.title}>
         <Link href={href}>{title}</Link>
       </h2>
       <p className={styles.meta}>{meta}</p>
       <p className={styles.line}>{line}</p>
-      <Link href={href} className={styles.cta}>
-        View case study <span aria-hidden="true">&rarr;</span>
-      </Link>
+      <div className={styles.actions}>
+        <Link href={href} className={styles.cta}>
+          View case study <span aria-hidden="true">&rarr;</span>
+        </Link>
+        {hasComparison(compare) ? (
+          <BeforeAfter {...compare} arrow={false} className={styles.compare} triggerClassName={styles.compareButton} />
+        ) : null}
+      </div>
     </Layer>
   );
 }
@@ -292,8 +310,11 @@ export default function HomeStage() {
       return true;
     };
 
+    /** A modal (the Before & after viewer) is open: it handles its own scrolling and keys. */
+    const modalOpen = () => document.querySelector("dialog[open]") !== null;
+
     const onWheel = (e: WheelEvent) => {
-      if (!immersive() || e.ctrlKey || !inTrack()) return;
+      if (!immersive() || e.ctrlKey || !inTrack() || modalOpen()) return;
       const now = performance.now();
       const delta = Math.abs(e.deltaY);
       const quiet = now - lastWheel > 160;
@@ -309,7 +330,7 @@ export default function HomeStage() {
     };
 
     const onKey = (e: KeyboardEvent) => {
-      if (!immersive() || !inTrack() || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!immersive() || !inTrack() || modalOpen() || e.altKey || e.ctrlKey || e.metaKey) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
       // Space on a focused button or link activates it; leave that alone.
@@ -325,10 +346,10 @@ export default function HomeStage() {
       touchY = e.touches[0]?.clientY ?? null;
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (immersive() && inTrack() && touchY !== null) e.preventDefault();
+      if (immersive() && inTrack() && touchY !== null && !modalOpen()) e.preventDefault();
     };
     const onTouchEnd = (e: TouchEvent) => {
-      if (touchY === null || !immersive() || !inTrack()) return;
+      if (touchY === null || !immersive() || !inTrack() || modalOpen()) return;
       const dy = touchY - (e.changedTouches[0]?.clientY ?? touchY);
       touchY = null;
       if (!animating && Math.abs(dy) > 40) page(dy > 0 ? 1 : -1);
@@ -414,7 +435,7 @@ export default function HomeStage() {
                 <p className={styles.facts}>8 years in digital product &middot; 50+ products launched &middot; 5M+ users reached</p>
                 <div className={styles.introActions}>
                   <a
-                    href="#licklibrary"
+                    href="#gototherapy"
                     className={home.primaryButton}
                     onClick={(e) => {
                       e.preventDefault();
@@ -430,8 +451,41 @@ export default function HomeStage() {
               </Layer>
             </section>
 
-            {/* ── 01 LickLibrary: black, red light, guitarist as atmosphere, product as evidence ── */}
-            <section {...sceneProps(1)} aria-label="LickLibrary">
+            {/* ── 01 GoToTherapy: dusty blue in soft daylight, one large browser with the new homepage ── */}
+            <section {...sceneProps(1)} aria-label="GoToTherapy">
+              <div className={styles.bg} />
+              <SceneLink href={GTT_HREF} />
+              <Layer m={{ xi: "8vw", yi: "5vh", xo: "-4vw", yo: "-10vh", s: 0.05, f: 1.8 }} className={styles.gtBrowser}>
+                <Browser url="gototherapy.co.uk" scheme="light">
+                  {/*
+                   * A fixed 16:10 screen, so a screen recording can replace the still later without moving
+                   * anything: record at 16:10 (e.g. 1440×900 at 2×) and swap in ShowcaseVideo with this
+                   * image as its poster, as the Crumble & Co scene does.
+                   */}
+                  <div className={styles.gtScreen}>
+                    <Image
+                      src="/gototherapy/home-desktop.webp"
+                      alt="The redesigned GoToTherapy homepage: “Find someone who gets you.” beside three portraits of people at home"
+                      width={2400}
+                      height={1500}
+                      unoptimized
+                    />
+                  </div>
+                </Browser>
+              </Layer>
+              <Info
+                title="GoToTherapy"
+                href={GTT_HREF}
+                meta="Product design · Frontend · 2026–now"
+                line="Redesigning the experience of finding and connecting with the right therapist."
+                status={<Status />}
+                compare={gototherapyComparison}
+                className={styles.gtInfo}
+              />
+            </section>
+
+            {/* ── 02 LickLibrary: black, red light, guitarist as atmosphere, product as evidence ── */}
+            <section {...sceneProps(2)} aria-label="LickLibrary">
               <div className={styles.bg} />
               <SceneLink href="/work/licklibrary" />
               <Layer m={{ xi: "-6vw", xo: "-10vw", s: 0.04, f: 2.1 }} className={styles.llGhost}>
@@ -449,12 +503,14 @@ export default function HomeStage() {
                 href="/work/licklibrary"
                 meta="Product design · Frontend · 2026–now"
                 line="Redesigning and shipping new experiences across an established guitar-learning platform."
+                status={<Status />}
+                compare={licklibraryComparison}
                 className={styles.llInfo}
               />
             </section>
 
-            {/* ── 02 Crumble & Co: warm cream, real photography, the store ── */}
-            <section {...sceneProps(2)} aria-label="Crumble & Co">
+            {/* ── 03 Crumble & Co: warm cream, real photography, the store ── */}
+            <section {...sceneProps(3)} aria-label="Crumble & Co">
               <div className={styles.bg} />
               <SceneLink href="/work/crumble-and-co" />
               <Layer m={{ xi: "12vw", xo: "6vw", yo: "-12vh", s: 0.05 }} className={styles.crBrowser}>
@@ -476,8 +532,8 @@ export default function HomeStage() {
               />
             </section>
 
-            {/* ── 03 Fanzine: deep navy, a family of club apps ── */}
-            <section {...sceneProps(3)} aria-label="Fanzine">
+            {/* ── 04 Fanzine: deep navy, a family of club apps ── */}
+            <section {...sceneProps(4)} aria-label="Fanzine">
               <div className={styles.bg} />
               <SceneLink href="/work/fanzine" />
               <Layer m={{ yi: "6vh", yo: "-4vh", s: 0.04, f: 2 }} className={styles.fzWall}>
@@ -520,8 +576,8 @@ export default function HomeStage() {
               />
             </section>
 
-            {/* ── 04 Reawakening: soft warm gradient, the website as the focus, browser + phone ── */}
-            <section {...sceneProps(4)} aria-label="Reawakening the Feminine">
+            {/* ── 05 Reawakening: soft warm gradient, the website as the focus, browser + phone ── */}
+            <section {...sceneProps(5)} aria-label="Reawakening the Feminine">
               <div className={styles.bg} />
               <SceneLink href="/work/reawakening-the-feminine" />
               <Layer m={{ xi: "-8vw", xo: "-6vw", s: 0.03, f: 2 }} className={styles.rwPhoto}>
@@ -547,7 +603,7 @@ export default function HomeStage() {
             </section>
 
             {/* ── Currently building: Inspect Design. Dark, so the light product UI is the brightest thing. ── */}
-            <section {...sceneProps(5)} aria-labelledby="inspect-heading">
+            <section {...sceneProps(6)} aria-labelledby="inspect-heading">
               <div className={styles.bg} />
               <Layer m={{ xi: "14vw", yi: "4vh", xo: "-4vw", yo: "-10vh", s: 0.06 }} className={styles.idBrowser}>
                 <Browser scheme="dark">
@@ -569,7 +625,7 @@ export default function HomeStage() {
             </section>
 
             {/* ── Closing ── */}
-            <section {...sceneProps(6)} aria-labelledby="closing-heading">
+            <section {...sceneProps(7)} aria-labelledby="closing-heading">
               <div className={styles.bg} />
               <Layer m={{ yi: "10vh", f: 1.6 }} className={styles.closing}>
                 <div className={styles.closingHead}>
@@ -604,7 +660,7 @@ export default function HomeStage() {
               </Layer>
             </section>
 
-            {/* Project index: a quiet row of the four projects; click to jump to one. */}
+            {/* Project index: a quiet row of the five projects; click to jump to one. */}
             <nav ref={markersRef} className={styles.rail} data-theme="light" data-visible="true" data-scene="intro" aria-label="Projects">
               <ol className={styles.railList}>
                 {PROJECTS.map((project) => {

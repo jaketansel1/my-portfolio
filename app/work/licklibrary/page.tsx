@@ -4,12 +4,15 @@ import { Browser, CasePage, Figure, Img, NextProject, Phone, type Tone } from ".
 import { ChapterHero, ChapterLayout, ChapterOpener, ChapterSection, type Chapter, type Fact } from "../../../components/case/Chapters";
 import Lightbox from "../../../components/case/Lightbox";
 import PhoneVideo from "../../../components/case/PhoneVideo";
+import BeforeAfter from "../../../components/case/BeforeAfter";
+import { licklibraryComparison } from "../../data/comparisons";
 import ScrollShot from "../../../components/case/ScrollShot";
 import StepShowcase, { type ShowcaseStep } from "../../../components/case/StepShowcase";
 import ScreenRotator from "../../../components/ScreenRotator";
 import { Browser as BrowserFrame } from "../../../components/ui/Device";
 import Walkthrough, { type WalkthroughStep } from "../../../components/case/Walkthrough";
 import ShowcaseVideo from "../../../components/ShowcaseVideo";
+import Status from "../../../components/ui/Status";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -59,6 +62,7 @@ const project: Fact[] = [
   { label: "Role", value: "Product Designer + Frontend" },
   { label: "Scope", value: "Navigation · Checkout · Homepage" },
   { label: "Timeline", value: "2026 — Present" },
+  { label: "Status", value: <Status /> },
 ];
 
 /*
@@ -285,6 +289,7 @@ export default function LickLibraryCaseStudy() {
             </>
           }
           facts={project}
+          action={<BeforeAfter {...licklibraryComparison} color="#c93d32" textColor="#fff" />}
         >
           {/* A quick flick through the best screens from the LickLibrary work, in one browser frame. */}
           <BrowserFrame scheme="dark" bar={false}>

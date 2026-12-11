@@ -59,6 +59,7 @@ export function ChapterHero({
   about,
   role,
   facts,
+  action,
   children,
 }: {
   chapter: Chapter;
@@ -72,10 +73,20 @@ export function ChapterHero({
   role?: ReactNode;
   /** Optional: a case study can fold these into its own overview card instead. */
   facts?: Fact[];
+  /**
+   * Optional: a prominent action beside the headline, e.g. <BeforeAfter>. On desktop it sits to the right of the heading,
+   * vertically centred on it, against the column's right edge; on small screens it moves below the intro.
+   */
+  action?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <section id={chapter.id} className={`${styles.chapter} ${styles.overview}`} aria-labelledby={`${chapter.id}-title`}>
+    <section
+      id={chapter.id}
+      className={`${styles.chapter} ${styles.overview}`}
+      data-action={action ? "" : undefined}
+      aria-labelledby={`${chapter.id}-title`}
+    >
       {typeof brand === "string" ? <p className={styles.wordmark}>{brand}</p> : <div className={styles.brand}>{brand}</div>}
       <p className={styles.chapterLabel}>
         <span>{chapter.number}</span>
@@ -84,6 +95,7 @@ export function ChapterHero({
       <h1 id={`${chapter.id}-title`} className={styles.heroTitle}>
         {title}
       </h1>
+      {action ? <div className={styles.heroAction}>{action}</div> : null}
       <div className={styles.heroLede}>
         <p>{about}</p>
         {role ? <p>{role}</p> : null}

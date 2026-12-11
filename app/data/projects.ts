@@ -85,13 +85,27 @@ export type Project = {
   /** Dates shown on the work page. */
   period?: string;
   label?: string;
+  /** Still being designed and built: shown with an "Ongoing project" status (components/ui/Status). */
+  ongoing?: boolean;
   showcase?: Showcase;
 };
 
 export const projects: Project[] = [
   {
+    title: "GoToTherapy",
+    featured: true,
+    ongoing: true,
+    description: "Redesigning the experience of finding and connecting with the right therapist.",
+    link: "/work/gototherapy",
+    image: "/gototherapy/home-desktop.webp",
+    category: "Platform redesign",
+    tags: ["Product Design", "UX/UI", "Front-end"],
+    period: "2026–now",
+  },
+  {
     title: "LickLibrary",
     featured: true,
+    ongoing: true,
     description:
       "Redesigning a legacy guitar learning platform to improve onboarding, discovery and the overall user experience.",
     link: "/work/licklibrary",

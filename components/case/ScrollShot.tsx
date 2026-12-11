@@ -22,6 +22,7 @@ export default function ScrollShot({
   aspect,
   markers = [],
   cue = "Scroll to explore",
+  fade = true,
   stickyTop,
   frameClassName,
   markerClassName,
@@ -36,6 +37,8 @@ export default function ScrollShot({
   aspect: string;
   markers?: ScrollShotMarker[];
   cue?: string;
+  /** The white fade at the bottom. Off for pages that aren't white, where it would wash over the capture. */
+  fade?: boolean;
   frameClassName?: string;
   markerClassName?: string;
 }) {
@@ -77,7 +80,7 @@ export default function ScrollShot({
         </div>
       </div>
       {/* Overlays: fixed to the frame, never in the way of scrolling. */}
-      <span className={styles.fade} data-hidden={atBottom || undefined} aria-hidden="true" />
+      {fade ? <span className={styles.fade} data-hidden={atBottom || undefined} aria-hidden="true" /> : null}
       {/* At the top it points down; at the bottom the same cue returns pointing back up. */}
       <span className={styles.cue} data-hidden={(!atTop && !atBottom) || undefined} data-up={(atBottom && !atTop) || undefined} aria-hidden="true">
         {cue}
